@@ -132,7 +132,7 @@ document.getElementById('track').innerHTML=[0,1,2].map(()=>C.map(([n,c])=>'<div 
    Lovable: înlocuiește window.trimiteInscrierea cu insertul în baza de date (vezi LOVABLE.md). */
 
 {const fm=document.getElementById('fm'),f=document.getElementById('fmf'),er=document.getElementById('fme'),go=document.getElementById('fmg'),ty=document.getElementById('multumim');
- const sum=()=>{const t=f.querySelector('input[name=tarif]:checked');document.getElementById('fmsum').textContent=t?t.value+' €':'—'};f.addEventListener('change',sum);
+ const sum=()=>{const t=f.querySelector('input[name=tarif]:checked');document.getElementById('fmsum').textContent=t?((window.__pret&&window.__pret[t.value])||t.value)+' €':'—'};f.addEventListener('change',sum);
  const open=(t,pl)=>{er.textContent='';if(t){const r=f.querySelector('input[name=tarif][value="'+t+'"]');if(r)r.checked=true}
   const q=f.querySelector('input[name=plata][value="'+(pl||'avans')+'"]');if(q)q.checked=true;sum();
   if(typeof fm.showModal==='function'){fm.showModal()}else{fm.setAttribute('open','')}
@@ -143,7 +143,7 @@ document.getElementById('track').innerHTML=[0,1,2].map(()=>C.map(([n,c])=>'<div 
  document.getElementById('fmx').addEventListener('click',close);
  document.querySelectorAll('.js-form').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();open(a.dataset.tarif,a.dataset.plata)}));
  const showTy=(nume,tarif,plata)=>{document.getElementById('tyn').textContent=nume?', '+nume:'';
-  document.getElementById('tyr').textContent='27–28 februarie · Chișinău'+(tarif==='449'?' · ambele zile, 449 €':tarif==='329'?' · sâmbătă, 329 €':'')+(plata==='integral'?' · plătești toată suma':plata==='avans'?' · avans 100 €':'');
+  document.getElementById('tyr').textContent='27–28 februarie · Chișinău'+(tarif?(tarif==='449'?' · ambele zile, ':' · sâmbătă, ')+((window.__pret&&window.__pret[tarif])||tarif)+' €':'')+(plata==='integral'?' · plătești toată suma':plata==='avans'?' · avans 100 €':'');
   ty.classList.add('on');ty.setAttribute('aria-hidden','false');document.documentElement.classList.add('lock');
   if(location.hash!=='#multumim')history.pushState(null,'','#multumim');ty.querySelector('#tyb').focus({preventScroll:true})};
  const hideTy=()=>{ty.classList.remove('on');ty.setAttribute('aria-hidden','true');document.documentElement.classList.remove('lock')};
@@ -169,12 +169,14 @@ document.getElementById('track').innerHTML=[0,1,2].map(()=>C.map(([n,c])=>'<div 
 
 /* oferta pentru primii veniți: se arată doar când PROMO e completat
    start = momentul lansării (ISO), ore = cât ține, pret = prețurile promo */
-const PROMO={locuri:15,ore:48,start:null,pret:{329:null,449:null}};
+const PROMO={locuri:15,ore:48,start:'2026-12-15T20:22:00+02:00',pret:{329:299,449:399}};
 {const box=document.getElementById('promo');
  if(PROMO.start&&PROMO.pret[329]&&PROMO.pret[449]){
-  const end=new Date(PROMO.start).getTime()+PROMO.ore*3600e3,c=document.getElementById('prC');
-  const tick=()=>{const ms=end-Date.now();if(ms<=0){box.hidden=true;document.querySelectorAll('.sum[data-p]').forEach(e=>e.textContent=e.dataset.p+' €');return}
-   const h=Math.floor(ms/3600e3),m=Math.floor(ms%3600e3/6e4),x=Math.floor(ms%6e4/1e3);c.textContent=[h,m,x].map(v=>String(v).padStart(2,'0')).join(':');setTimeout(tick,1000)};
+  const end=new Date(PROMO.start).getTime()+PROMO.ore*3600e3,swapped=[],dH=document.getElementById('cdH'),dM=document.getElementById('cdM'),dS=document.getElementById('cdS'),dP=document.getElementById('cdP');
+  const put=(el,v)=>{v=String(v).padStart(2,'0');if(el.textContent!==v){el.textContent=v;el.classList.remove('tk');void el.offsetWidth;el.classList.add('tk')}};
+  const tick=()=>{const ms=end-Date.now();if(ms<=0){box.hidden=true;window.__pret=null;document.querySelectorAll('.sum[data-p]').forEach(e=>e.textContent=e.dataset.p+' €');swapped.forEach(([e,t])=>e.innerHTML=t);return}
+   const h=Math.floor(ms/3600e3),m=Math.floor(ms%3600e3/6e4),x=Math.floor(ms%6e4/1e3);put(dH,h);put(dM,m);put(dS,x);dP.style.width=(ms/(PROMO.ore*3600e3)*100).toFixed(2)+'%';setTimeout(tick,1000)};
   if(end>Date.now()){document.getElementById('prT').textContent='Preț special pentru primele '+PROMO.locuri+' locuri';box.hidden=false;
-   document.querySelectorAll('.sum[data-p]').forEach(e=>{e.innerHTML='<s>'+e.dataset.p+' €</s>'+PROMO.pret[e.dataset.p]+' €'});tick()}}}
+   window.__pret=PROMO.pret;document.querySelectorAll('.sum[data-p]').forEach(e=>{e.innerHTML='<s>'+e.dataset.p+' €</s>'+PROMO.pret[e.dataset.p]+' €'});
+   document.querySelectorAll('.vst b,#mbar span,.fm .tf em,#intrebari details p').forEach(e=>{const t=e.innerHTML,n=t.replace(/329 €/g,PROMO.pret[329]+' €').replace(/449 €/g,PROMO.pret[449]+' €');if(n!==t){swapped.push([e,null]);swapped[swapped.length-1]=[e,t];e.innerHTML=n}});tick()}}}
 }

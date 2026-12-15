@@ -39,16 +39,17 @@ După trimitere se deschide pagina de mulțumire, la adresa `#multumim` (bună p
 
 ## Oferta pentru primii veniți
 
-E pregătită, dar ascunsă. În `src/landing/landing.js`, caută `const PROMO` și completează:
+E pornită: 299 € în loc de 329 € și 399 € în loc de 449 €, timp de 48 de ore.
+În `src/landing/landing.js`, caută `const PROMO`:
 
 ```js
-const PROMO = { locuri: 15, ore: 48, start: "2027-01-11T10:00:00+02:00", pret: { 329: 279, 449: 379 } };
+const PROMO = { locuri: 15, ore: 48, start: "2026-12-15T20:22:00+02:00", pret: { 329: 299, 449: 399 } };
 ```
 
-(prețurile din exemplu sunt inventate; puneți-le pe cele reale)
-
-Cu toate câmpurile completate apar: banda roșie „Preț special pentru primele 15 locuri”, numărătoarea inversă
-de 48 de ore și prețul vechi tăiat pe carduri. După 48 de ore, oferta dispare singură și revin prețurile întregi.
+`start` e momentul din care curg cele 48 de ore. La lansarea campaniei puneți data și ora lansării.
+Cât timp e activă, apar: banda roșie „Preț special pentru primele 15 locuri”, cronometrul (ore, minute, secunde, cu bara
+care se golește) și prețul vechi tăiat pe carduri, în bara de jos și în formular.
+În baza de date `tarif` rămâne `329` / `449` (codul pachetului), nu prețul plătit. După 48 de ore, oferta dispare singură și revin prețurile întregi.
 Numărătoarea nu știe câte locuri s-au ocupat: când se termină cele 15, puneți `start: null`.
 
 ## Local
