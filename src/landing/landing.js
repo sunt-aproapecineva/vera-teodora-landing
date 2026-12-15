@@ -179,4 +179,9 @@ const PROMO={locuri:15,ore:48,start:'2026-12-15T20:22:00+02:00',pret:{329:299,44
   if(end>Date.now()){document.getElementById('prT').textContent='Preț special pentru primele '+PROMO.locuri+' locuri';box.hidden=false;
    window.__pret=PROMO.pret;document.querySelectorAll('.sum[data-p]').forEach(e=>{e.innerHTML='<s>'+e.dataset.p+' €</s>'+PROMO.pret[e.dataset.p]+' €'});
    document.querySelectorAll('.vst b,#mbar span,.fm .tf em,#intrebari details p').forEach(e=>{const t=e.innerHTML,n=t.replace(/329 €/g,PROMO.pret[329]+' €').replace(/449 €/g,PROMO.pret[449]+' €');if(n!==t){swapped.push([e,null]);swapped[swapped.length-1]=[e,t];e.innerHTML=n}});tick()}}}
+
+/* capturi: mărire la clic */
+{const lb=document.getElementById('lb'),li=document.getElementById('lbi');
+ document.querySelectorAll('.shot').forEach(b=>b.addEventListener('click',()=>{li.src=b.dataset.full;li.alt=b.querySelector('img').alt;lb.showModal?lb.showModal():lb.setAttribute('open','')}));
+ lb.addEventListener('click',()=>lb.close?lb.close():lb.removeAttribute('open'));}
 }
